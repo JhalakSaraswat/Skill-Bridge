@@ -1,0 +1,622 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================
+   GLOBAL
+   ========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+body {
+  @apply bg-[#f6f7fb] text-slate-800 font-sans antialiased;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  @apply tracking-tight;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   GENERAL COMPONENTS
+   ========================================= */
+
+.card {
+  @apply bg-white rounded-2xl border border-slate-200/70 shadow-soft;
+}
+
+.card-hover {
+  @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:border-brand-200;
+}
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:border-slate-300 active:scale-[.98] disabled:opacity-50;
+}
+
+.btn-teal {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700;
+}
+
+/* =========================================
+   INPUTS
+   ========================================= */
+
+.input-field {
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm placeholder:text-slate-400 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100;
+}
+
+.label-field {
+  @apply mb-1.5 block text-sm font-semibold text-slate-700;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+}
+
+/* =========================================
+   PAGE TITLES
+   ========================================= */
+
+.page-title {
+  @apply text-2xl font-extrabold text-ink-900 sm:text-3xl;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.page-sub {
+  @apply mt-1 text-sm text-slate-500;
+  line-height: 1.6;
+}
+
+/* =========================================
+   ANIMATIONS
+   ========================================= */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-up {
+  animation: fadeUp 0.35s ease-out both;
+}
+
+main > * {
+  animation: fadeUp 0.3s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .fade-up,
+  main > * {
+    animation: none;
+  }
+}
+
+/* =========================================
+   AUTH / REGISTRATION PAGE
+   ========================================= */
+
+.auth-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 24px 70px;
+  background:
+    radial-gradient(
+      circle at 5% 5%,
+      rgba(79, 70, 229, 0.10),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 95% 15%,
+      rgba(20, 184, 166, 0.08),
+      transparent 28%
+    ),
+    #f6f7fb;
+}
+
+/* =========================================
+   AUTH CARD
+   ========================================= */
+
+.auth-card {
+  width: 100%;
+  max-width: 1080px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 42px 46px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.08),
+    0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.auth-card form {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   AUTH HEADER
+   ========================================= */
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.auth-header h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+}
+
+.auth-header h1::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 4px;
+  margin: 12px auto 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #14b8a6);
+}
+
+.auth-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   FORM GROUPS
+   ========================================= */
+
+.form-group {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 22px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* =========================================
+   AUTH INPUTS
+   ========================================= */
+
+.auth-card .input-field {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.auth-card .input-field:hover {
+  border-color: #c7d2e0;
+}
+
+.auth-card .input-field:focus {
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.10);
+}
+
+.auth-card .input-field::placeholder {
+  color: #a1aec0;
+}
+
+.auth-card select.input-field {
+  cursor: pointer;
+}
+
+.auth-card textarea.input-field {
+  min-height: 110px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  resize: vertical;
+}
+
+/* =========================================
+   PASSWORD
+   ========================================= */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.password-wrapper .input-field {
+  padding-right: 72px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #6366f1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: #4338ca;
+}
+
+/* =========================================
+   HELP TEXT
+   ========================================= */
+
+.form-group small {
+  display: block;
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   PASSWORD RULES
+   ========================================= */
+
+.password-rules {
+  width: 100%;
+  min-width: 0;
+  margin: 2px 0 24px;
+  padding: 15px 17px;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #f8fafc;
+}
+
+.password-rules p {
+  margin: 0 0 8px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.password-rules ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 22px;
+}
+
+.password-rules li {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   PRIMARY AUTH BUTTON
+   ========================================= */
+
+.auth-card .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #4f46e5, #4338ca);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.auth-card .primary-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(79, 70, 229, 0.28);
+}
+
+.auth-card .primary-button:active {
+  transform: translateY(0);
+}
+
+.auth-card .primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   AUTH FOOTER
+   ========================================= */
+
+.auth-footer {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #eef2f7;
+  text-align: center;
+}
+
+.auth-footer p {
+  display: inline;
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.auth-footer a {
+  margin-left: 5px;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================
+   RESPONSIVE TABLES
+   Add class "table-responsive" to a wrapper
+   around any wide table.
+   ========================================= */
+
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* =========================================
+   DESKTOP - TWO COLUMN AUTH FORM
+   ========================================= */
+
+@media (min-width: 800px) {
+  .auth-card form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .auth-card form > .form-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .auth-card form > .password-rules,
+  .auth-card form > .primary-button {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================
+   TABLET
+   ========================================= */
+
+@media (max-width: 799px) {
+  .auth-page {
+    padding: 32px 18px 50px;
+  }
+
+  .auth-card {
+    max-width: 680px;
+    padding: 34px 30px;
+    border-radius: 20px;
+  }
+
+  .auth-card form {
+    display: block;
+  }
+
+  .auth-header {
+    margin-bottom: 28px;
+  }
+
+  .auth-header h1 {
+    font-size: 26px;
+  }
+
+  .password-rules ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 18px 10px 32px;
+  }
+
+  .auth-card {
+    padding: 26px 18px;
+    border-radius: 18px;
+  }
+
+  .auth-header {
+    margin-bottom: 24px;
+  }
+
+  .auth-header h1 {
+    font-size: 24px;
+  }
+
+  .auth-header p {
+    font-size: 13px;
+  }
+
+  .auth-card .input-field {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .auth-card .primary-button {
+    min-height: 48px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .password-rules {
+    padding: 13px 14px;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-teal {
+    min-height: 44px;
+  }
+
+  .card {
+    border-radius: 16px;
+  }
+
+  .page-title {
+    font-size: clamp(1.35rem, 5vw, 1.8rem);
+  }
+}
+
+/* =========================================
+   VERY SMALL SCREENS
+   ========================================= */
+
+@media (max-width: 360px) {
+  .auth-page {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .auth-card {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .auth-header h1 {
+    font-size: 22px;
+  }
+
+  .password-wrapper .input-field {
+    padding-right: 65px;
+  }
+}
