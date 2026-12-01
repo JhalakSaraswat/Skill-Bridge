@@ -49,6 +49,8 @@ export default function CompanyProfile() {
           <Field label="Company size" placeholder="e.g. 51-200" {...register('company_size')} />
           <Field label="Headquarters location" {...register('headquarters_location')} />
           <Field label="Logo URL" {...register('logo_url')} />
+          <Field label={<><span>LinkedIn Profile</span> <span className="text-red-600">*</span></>} type="url" required {...register('linkedin_url', { required: true })} />
+          <Field label={<><span>GitHub Profile</span> <span className="text-red-600">*</span></>} type="url" required {...register('github_url', { required: true })} />
         </div>
         <button className="btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button>
       </form>

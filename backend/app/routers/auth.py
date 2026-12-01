@@ -2,7 +2,6 @@
 import hashlib
 import hmac
 import secrets
-import smtplib
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -92,6 +91,7 @@ def issue_access_token(user: User) -> TokenResponse:
             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
         ),
     )
+
     return TokenResponse(
         access_token=token,
         token_type="bearer",
@@ -106,6 +106,7 @@ def send_new_otp(
     purpose: str = "registration",
 ) -> None:
     """Store a hashed OTP and send the appropriate email."""
+
     otp = f"{secrets.randbelow(1_000_000):06d}"
     now = datetime.utcnow()
 
@@ -144,6 +145,8 @@ def create_user_profiles(
     data: RegisterRequest,
     db: Session,
 ) -> None:
+    """Create the profile corresponding to the registered role."""
+
     if user.role == "student":
         db.add(
             StudentProfile(
@@ -156,8 +159,8 @@ def create_user_profiles(
                 preferred_role=data.preferred_role,
                 preferred_location=data.preferred_location,
                 bio=None,
-                linkedin_url=None,
-                github_url=None,
+                linkedin_url=data.linkedin_url,
+                github_url=data.github_url,
                 portfolio_url=None,
                 resume_url=None,
                 profile_completion_percentage=0,
@@ -167,6 +170,7 @@ def create_user_profiles(
                 allow_academic_details_view=True,
             )
         )
+
     elif user.role == "company":
         db.add(
             CompanyProfile(
@@ -177,10 +181,13 @@ def create_user_profiles(
                 industry=data.industry,
                 company_size=data.company_size,
                 headquarters_location=data.headquarters_location,
+                linkedin_url=data.linkedin_url,
+                github_url=data.github_url,
                 is_verified=False,
                 logo_url=None,
             )
         )
+
     elif user.role == "faculty":
         db.add(
             FacultyProfile(
@@ -188,6 +195,8 @@ def create_user_profiles(
                 college_name=data.college_name,
                 department=data.department,
                 designation=data.designation,
+                linkedin_url=data.linkedin_url,
+                github_url=data.github_url,
             )
         )
 
@@ -197,14 +206,20 @@ def create_user_profiles(
     response_model=RegistrationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+def register(
+    data: RegisterRequest,
+    db: Session = Depends(get_db),
+):
     email = normalize_email(str(data.email))
     role = data.role.strip().lower()
 
     if role not in {"student", "company", "faculty"}:
         raise HTTPException(
             status_code=403,
-            detail="Public registration supports student, company, and faculty only.",
+            detail=(
+                "Public registration supports student, company, "
+                "and faculty only."
+            ),
         )
 
     if not email.endswith("@gmail.com"):
@@ -213,7 +228,13 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
             detail="Please use a Gmail address ending with @gmail.com.",
         )
 
-    if db.query(User).filter(User.email == email).first():
+    existing_user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
+
+    if existing_user:
         raise HTTPException(
             status_code=409,
             detail=(
@@ -234,9 +255,12 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     try:
         db.add(user)
         db.flush()
+
         create_user_profiles(user, data, db)
+
         db.commit()
         db.refresh(user)
+
     except Exception:
         db.rollback()
         raise HTTPException(
@@ -245,7 +269,12 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         )
 
     try:
-        send_new_otp(email, db, purpose="registration")
+        send_new_otp(
+            email,
+            db,
+            purpose="registration",
+        )
+
     except Exception:
         raise HTTPException(
             status_code=503,
@@ -261,16 +290,27 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     )
 
 
-@router.post("/verify-email", response_model=TokenResponse)
+@router.post(
+    "/verify-email",
+    response_model=TokenResponse,
+)
 def verify_email(
     data: VerifyEmailRequest,
     db: Session = Depends(get_db),
 ):
     email = normalize_email(str(data.email))
-    user = db.query(User).filter(User.email == email).first()
+
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
 
     if not user:
-        raise HTTPException(status_code=400, detail="Invalid email or OTP.")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid email or OTP.",
+        )
 
     if user.is_verified:
         raise HTTPException(
@@ -287,7 +327,10 @@ def verify_email(
     if not record or record.purpose != "registration":
         raise HTTPException(
             status_code=400,
-            detail="No active verification code. Please request a new one.",
+            detail=(
+                "No active verification code. "
+                "Please request a new one."
+            ),
         )
 
     now = datetime.utcnow()
@@ -299,9 +342,13 @@ def verify_email(
     if now >= expires_at:
         db.delete(record)
         db.commit()
+
         raise HTTPException(
             status_code=400,
-            detail="Your verification code has expired. Request a new one.",
+            detail=(
+                "Your verification code has expired. "
+                "Request a new one."
+            ),
         )
 
     if record.attempts >= settings.OTP_MAX_ATTEMPTS:
@@ -315,9 +362,14 @@ def verify_email(
     if not hmac.compare_digest(record.otp_hash, submitted_hash):
         record.attempts += 1
         db.commit()
-        raise HTTPException(status_code=400, detail="Invalid email or OTP.")
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid email or OTP.",
+        )
 
     user.is_verified = True
+
     db.delete(record)
     db.commit()
     db.refresh(user)
@@ -334,10 +386,18 @@ def resend_verification(
     db: Session = Depends(get_db),
 ):
     email = normalize_email(str(data.email))
-    user = db.query(User).filter(User.email == email).first()
+
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
 
     generic_response = RegistrationResponse(
-        message="If the account exists and needs verification, a code will be sent.",
+        message=(
+            "If the account exists and needs verification, "
+            "a code will be sent."
+        ),
         email=email,
     )
 
@@ -352,24 +412,31 @@ def resend_verification(
 
     now = datetime.utcnow()
 
-    # Only apply the existing registration OTP's cooldown.
     if record and record.purpose == "registration":
         last_sent = record.last_sent_at
+
         if last_sent.tzinfo is not None:
             last_sent = last_sent.replace(tzinfo=None)
 
         elapsed = (now - last_sent).total_seconds()
+
         if elapsed < settings.OTP_RESEND_COOLDOWN_SECONDS:
             wait_seconds = max(
                 1,
-                int(settings.OTP_RESEND_COOLDOWN_SECONDS - elapsed),
-            )
-            raise HTTPException(
-                status_code=429,
-                detail=f"Please wait {wait_seconds} seconds before requesting another code.",
+                int(
+                    settings.OTP_RESEND_COOLDOWN_SECONDS - elapsed
+                ),
             )
 
-    # A reset OTP must never be reused as a registration OTP.
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Please wait {wait_seconds} seconds "
+                    "before requesting another code."
+                ),
+            )
+
+    # A password-reset OTP must never be reused for registration.
     if record and record.purpose != "registration":
         record = None
 
@@ -380,10 +447,14 @@ def resend_verification(
             existing_record=record,
             purpose="registration",
         )
+
     except Exception:
         raise HTTPException(
             status_code=503,
-            detail="Could not send the verification email. Please try again later.",
+            detail=(
+                "Could not send the verification email. "
+                "Please try again later."
+            ),
         )
 
     return generic_response
@@ -407,9 +478,13 @@ def request_password_reset(
         email=email,
     )
 
-    user = db.query(User).filter(User.email == email).first()
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
 
-    # Do not disclose whether an account exists, is verified, or is active.
+    # Do not disclose whether an account exists, is verified, or active.
     if not user or not user.is_active or not user.is_verified:
         return generic_response
 
@@ -423,18 +498,26 @@ def request_password_reset(
 
     if record:
         last_sent = record.last_sent_at
+
         if last_sent.tzinfo is not None:
             last_sent = last_sent.replace(tzinfo=None)
 
         elapsed = (now - last_sent).total_seconds()
+
         if elapsed < settings.OTP_RESEND_COOLDOWN_SECONDS:
             wait_seconds = max(
                 1,
-                int(settings.OTP_RESEND_COOLDOWN_SECONDS - elapsed),
+                int(
+                    settings.OTP_RESEND_COOLDOWN_SECONDS - elapsed
+                ),
             )
+
             raise HTTPException(
                 status_code=429,
-                detail=f"Please wait {wait_seconds} seconds before requesting another code.",
+                detail=(
+                    f"Please wait {wait_seconds} seconds "
+                    "before requesting another code."
+                ),
             )
 
     try:
@@ -444,10 +527,14 @@ def request_password_reset(
             existing_record=record,
             purpose="password_reset",
         )
+
     except Exception:
         raise HTTPException(
             status_code=503,
-            detail="Could not send the reset email. Please try again later.",
+            detail=(
+                "Could not send the reset email. "
+                "Please try again later."
+            ),
         )
 
     return generic_response
@@ -462,13 +549,20 @@ def reset_password(
     db: Session = Depends(get_db),
 ):
     email = normalize_email(str(data.email))
-    user = db.query(User).filter(User.email == email).first()
 
-    # Keep failures generic and never allow reset to verify or activate an account.
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
+
     if not user or not user.is_active or not user.is_verified:
         raise HTTPException(
             status_code=400,
-            detail="Invalid or expired reset code. Request a new code.",
+            detail=(
+                "Invalid or expired reset code. "
+                "Request a new code."
+            ),
         )
 
     record = (
@@ -480,7 +574,10 @@ def reset_password(
     if not record or record.purpose != "password_reset":
         raise HTTPException(
             status_code=400,
-            detail="Invalid or expired reset code. Request a new code.",
+            detail=(
+                "Invalid or expired reset code. "
+                "Request a new code."
+            ),
         )
 
     now = datetime.utcnow()
@@ -492,6 +589,7 @@ def reset_password(
     if now >= expires_at:
         db.delete(record)
         db.commit()
+
         raise HTTPException(
             status_code=400,
             detail="The reset code has expired. Request a new one.",
@@ -508,9 +606,13 @@ def reset_password(
     if not hmac.compare_digest(record.otp_hash, submitted_hash):
         record.attempts += 1
         db.commit()
+
         raise HTTPException(
             status_code=400,
-            detail="Invalid or expired reset code. Request a new code.",
+            detail=(
+                "Invalid or expired reset code. "
+                "Request a new code."
+            ),
         )
 
     if not any(char.islower() for char in data.new_password):
@@ -518,16 +620,19 @@ def reset_password(
             status_code=422,
             detail="Password must contain a lowercase letter.",
         )
+
     if not any(char.isupper() for char in data.new_password):
         raise HTTPException(
             status_code=422,
             detail="Password must contain an uppercase letter.",
         )
+
     if not any(char.isdigit() for char in data.new_password):
         raise HTTPException(
             status_code=422,
             detail="Password must contain a number.",
         )
+
     if not any(not char.isalnum() for char in data.new_password):
         raise HTTPException(
             status_code=422,
@@ -535,6 +640,7 @@ def reset_password(
         )
 
     user.password_hash = hash_password(data.new_password)
+
     db.delete(record)
     db.commit()
 
@@ -544,12 +650,26 @@ def reset_password(
     )
 
 
-@router.post("/login", response_model=TokenResponse)
-def login(data: LoginRequest, db: Session = Depends(get_db)):
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+)
+def login(
+    data: LoginRequest,
+    db: Session = Depends(get_db),
+):
     email = normalize_email(str(data.email))
-    user = db.query(User).filter(User.email == email).first()
 
-    if not user or not verify_password(data.password, user.password_hash):
+    user = (
+        db.query(User)
+        .filter(User.email == email)
+        .first()
+    )
+
+    if not user or not verify_password(
+        data.password,
+        user.password_hash,
+    ):
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password.",
@@ -570,7 +690,10 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     return issue_access_token(user)
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
 def get_current_user_info(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db),
@@ -591,7 +714,11 @@ def get_current_user_info(
             detail="Invalid authentication token.",
         )
 
-    user = db.query(User).filter(User.id == user_id).first()
+    user = (
+        db.query(User)
+        .filter(User.id == user_id)
+        .first()
+    )
 
     if not user:
         raise HTTPException(

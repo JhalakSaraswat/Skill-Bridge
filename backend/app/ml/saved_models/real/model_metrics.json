@@ -1,0 +1,38 @@
+{
+    "dataset_type": "real",
+    "eligibility": {
+        "total_records": 7,
+        "labelled_records": 2,
+        "unique_students": 3,
+        "classification_ready": false,
+        "regression_ready": false,
+        "clustering_ready": false
+    },
+    "models": {
+        "logistic_regression": {
+            "status": "not_ready",
+            "reason": "Real labelled application data is insufficient."
+        },
+        "knn": {
+            "status": "not_ready",
+            "reason": "Real labelled application data is insufficient."
+        },
+        "decision_tree": {
+            "status": "not_ready",
+            "reason": "Real labelled application data is insufficient."
+        },
+        "random_forest": {
+            "status": "not_ready",
+            "reason": "Real labelled application data is insufficient."
+        },
+        "linear_regression": {
+            "status": "not_ready",
+            "reason": "Real regression dataset is insufficient."
+        },
+        "kmeans": {
+            "status": "not_ready",
+            "reason": "Not enough unique real student profiles."
+        }
+    },
+    "status": "completed"
+}

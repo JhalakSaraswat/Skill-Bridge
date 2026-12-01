@@ -1,16 +1,25 @@
-
+import os
 import smtplib
 from email.message import EmailMessage
 
 from app.core.config import settings
 
 
-def _send_email(
-    recipient_email: str,
-    subject: str,
-    body: str,
-) -> None:
-    """Send an email using the configured Gmail SMTP account."""
+def _send_email(recipient_email: str, subject: str, body: str):
+    # Development mode:
+    # Do not send real email. Print the email content in the backend terminal.
+    dev_mode = os.getenv("SKILLBRIDGE_DEV_EMAIL", "false").lower() == "true"
+
+    if dev_mode:
+        print("\n" + "=" * 60)
+        print("SKILLBRIDGE DEVELOPMENT EMAIL")
+        print("=" * 60)
+        print(f"TO: {recipient_email}")
+        print(f"SUBJECT: {subject}")
+        print("-" * 60)
+        print(body)
+        print("=" * 60 + "\n")
+        return
 
     if (
         not settings.SMTP_USERNAME
@@ -19,7 +28,7 @@ def _send_email(
     ):
         raise RuntimeError(
             "Email service is not configured. "
-            "Check SMTP settings in the backend .env file."
+            "Set SMTP_USERNAME, SMTP_APP_PASSWORD and SMTP_FROM_EMAIL."
         )
 
     message = EmailMessage()
@@ -36,61 +45,60 @@ def _send_email(
         server.ehlo()
         server.starttls()
         server.ehlo()
+
         server.login(
             settings.SMTP_USERNAME,
             settings.SMTP_APP_PASSWORD.replace(" ", ""),
         )
+
         server.send_message(message)
 
 
-def send_verification_otp(
-    recipient_email: str,
-    otp: str,
-) -> None:
-    """Send an OTP to verify a SkillBridge email address."""
+def send_verification_otp(recipient_email: str, otp: str):
+    subject = "SkillBridge Email Verification OTP"
 
-    body = f"""Hello,
+    body = f"""
+Hello,
 
-Your SkillBridge email verification code is: {otp}
+Your SkillBridge email verification OTP is:
 
-This code expires in {settings.OTP_EXPIRE_MINUTES} minutes.
+{otp}
 
-If you did not request this code, you can ignore this email.
+This OTP is valid for a limited time.
 
-Thank you,
+If you did not request this verification, please ignore this email.
+
+Regards,
 SkillBridge Team
 """
 
     _send_email(
-        recipient_email=recipient_email,
-        subject="Verify your SkillBridge email",
-        body=body,
+        recipient_email,
+        subject,
+        body,
     )
 
 
-def send_password_reset_otp(
-    recipient_email: str,
-    otp: str,
-) -> None:
-    """Send an OTP to reset a SkillBridge account password."""
+def send_password_reset_otp(recipient_email: str, otp: str):
+    subject = "SkillBridge Password Reset OTP"
 
-    body = f"""Hello,
+    body = f"""
+Hello,
 
-We received a request to reset your SkillBridge password.
+Your SkillBridge password reset OTP is:
 
-Your password reset code is: {otp}
+{otp}
 
-This code expires in {settings.OTP_EXPIRE_MINUTES} minutes.
+This OTP is valid for a limited time.
 
-If you did not request a password reset, ignore this email.
-Your password will not change unless the code is used successfully.
+If you did not request a password reset, please ignore this email.
 
-Thank you,
+Regards,
 SkillBridge Team
 """
 
     _send_email(
-        recipient_email=recipient_email,
-        subject="Reset your SkillBridge password",
-        body=body,
+        recipient_email,
+        subject,
+        body,
     )

@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 
+const Required = () => <span style={{ color: '#dc2626' }}> *</span>
+
 export default function RegisterPage() {
   const navigate = useNavigate()
   const { register, verifyEmail, resendVerification } = useAuth()
@@ -14,8 +16,9 @@ export default function RegisterPage() {
     password: '',
     confirm_password: '',
     role: 'student',
+    linkedin_url: '',
+    github_url: '',
 
-    // Student fields
     college_name: '',
     department: '',
     year_of_study: '',
@@ -24,7 +27,6 @@ export default function RegisterPage() {
     preferred_role: '',
     preferred_location: '',
 
-    // Company fields
     company_name: '',
     company_website: '',
     company_description: '',
@@ -32,7 +34,6 @@ export default function RegisterPage() {
     company_size: '',
     headquarters_location: '',
 
-    // Faculty fields
     designation: '',
   })
 
@@ -76,6 +77,24 @@ export default function RegisterPage() {
     return fallback
   }
 
+  const isValidWebsite = (value, domain = null) => {
+    try {
+      const parsed = new URL(value.trim())
+      const hostname = parsed.hostname.toLowerCase()
+
+      if (!['http:', 'https:'].includes(parsed.protocol)) return false
+      if (!hostname.includes('.') || /\s/.test(value)) return false
+
+      if (domain) {
+        return hostname === domain || hostname.endsWith(`.${domain}`)
+      }
+
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const validate = () => {
     const name = form.full_name.trim()
     const email = form.email.trim().toLowerCase()
@@ -90,28 +109,16 @@ export default function RegisterPage() {
       return false
     }
 
-    if (form.password.length < 8) {
-      toast.error('Password must contain at least 8 characters.')
-      return false
-    }
-
-    if (!/[A-Z]/.test(form.password)) {
-      toast.error('Password needs at least one uppercase letter.')
-      return false
-    }
-
-    if (!/[a-z]/.test(form.password)) {
-      toast.error('Password needs at least one lowercase letter.')
-      return false
-    }
-
-    if (!/[0-9]/.test(form.password)) {
-      toast.error('Password needs at least one number.')
-      return false
-    }
-
-    if (!/[^A-Za-z0-9]/.test(form.password)) {
-      toast.error('Password needs at least one special character.')
+    if (
+      form.password.length < 8 ||
+      !/[A-Z]/.test(form.password) ||
+      !/[a-z]/.test(form.password) ||
+      !/[0-9]/.test(form.password) ||
+      !/[^A-Za-z0-9]/.test(form.password)
+    ) {
+      toast.error(
+        'Password needs 8 characters, uppercase, lowercase, number and special character.'
+      )
       return false
     }
 
@@ -120,40 +127,70 @@ export default function RegisterPage() {
       return false
     }
 
-    // Student validation
-    if (form.role === 'student' && !form.college_name.trim()) {
-      toast.error('Please enter your college name.')
+    if (!form.linkedin_url.trim() || !isValidWebsite(form.linkedin_url, 'linkedin.com')) {
+      toast.error('Enter a valid LinkedIn profile URL.')
       return false
     }
 
-    // Company validation
+    if (!form.github_url.trim() || !isValidWebsite(form.github_url, 'github.com')) {
+      toast.error('Enter a valid GitHub profile URL.')
+      return false
+    }
+
+    if (form.role === 'student') {
+      if (!form.college_name.trim()) {
+        toast.error('Please enter your college name.')
+        return false
+      }
+
+      if (!form.graduation_year) {
+        toast.error('Please enter your graduation year.')
+        return false
+      }
+
+      const graduationYear = Number(form.graduation_year)
+
+      if (
+        !Number.isInteger(graduationYear) ||
+        graduationYear < 2000 ||
+        graduationYear > 2100
+      ) {
+        toast.error('Please enter a valid graduation year.')
+        return false
+      }
+
+      if (
+        form.cgpa !== '' &&
+        (!Number.isFinite(Number(form.cgpa)) ||
+          Number(form.cgpa) < 0 ||
+          Number(form.cgpa) > 10)
+      ) {
+        toast.error('CGPA must be between 0 and 10.')
+        return false
+      }
+
+      if (
+        form.year_of_study &&
+        !['1', '2', '3', '4', '5', '6'].includes(form.year_of_study)
+      ) {
+        toast.error('Please select a valid year of study.')
+        return false
+      }
+    }
+
+    if (form.role === 'faculty' && !form.college_name.trim()) {
+      toast.error('Please enter your college or institution name.')
+      return false
+    }
+
     if (form.role === 'company') {
       if (!form.company_name.trim()) {
         toast.error('Please enter your company name.')
         return false
       }
 
-      if (!form.company_website.trim()) {
-        toast.error('Please enter your company website.')
-        return false
-      }
-
-      const website = form.company_website.trim()
-
-      try {
-        const parsedUrl = new URL(website)
-
-        if (
-          !['http:', 'https:'].includes(parsedUrl.protocol) ||
-          !parsedUrl.hostname.includes('.') ||
-          /\s/.test(website)
-        ) {
-          throw new Error('Invalid website')
-        }
-      } catch {
-        toast.error(
-          'Enter a valid website, such as https://example.com.'
-        )
+      if (!form.company_website.trim() || !isValidWebsite(form.company_website)) {
+        toast.error('Enter a valid company website starting with https:// or http://.')
         return false
       }
 
@@ -161,44 +198,6 @@ export default function RegisterPage() {
         toast.error('Please enter your company location.')
         return false
       }
-    }
-
-    // Faculty validation
-    if (form.role === 'faculty' && !form.college_name.trim()) {
-      toast.error('Please enter your college or institution name.')
-      return false
-    }
-
-    // Student CGPA validation
-    if (
-      form.role === 'student' &&
-      form.cgpa !== '' &&
-      (!Number.isFinite(Number(form.cgpa)) ||
-        Number(form.cgpa) < 0 ||
-        Number(form.cgpa) > 10)
-    ) {
-      toast.error('CGPA must be between 0 and 10.')
-      return false
-    }
-
-    if (
-      form.role === 'student' &&
-      form.year_of_study &&
-      !['1', '2', '3', '4', '5', '6'].includes(form.year_of_study)
-    ) {
-      toast.error('Please select a valid year of study.')
-      return false
-    }
-
-    if (
-      form.role === 'student' &&
-      form.graduation_year &&
-      (!Number.isInteger(Number(form.graduation_year)) ||
-        Number(form.graduation_year) < 2000 ||
-        Number(form.graduation_year) > 2100)
-    ) {
-      toast.error('Please enter a valid graduation year.')
-      return false
     }
 
     return true
@@ -216,45 +215,39 @@ export default function RegisterPage() {
         full_name: form.full_name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
+        confirm_password: form.confirm_password,
         role: form.role,
+        linkedin_url: form.linkedin_url.trim(),
+        github_url: form.github_url.trim(),
       }
 
-      // Student profile fields
       if (form.role === 'student') {
         payload.college_name = form.college_name.trim()
         payload.department = form.department.trim() || null
         payload.year_of_study = form.year_of_study
           ? Number(form.year_of_study)
           : null
-        payload.graduation_year = form.graduation_year
-          ? Number(form.graduation_year)
-          : null
+        payload.graduation_year = Number(form.graduation_year)
         payload.cgpa = form.cgpa !== '' ? Number(form.cgpa) : null
         payload.preferred_role = form.preferred_role.trim() || null
-        payload.preferred_location =
-          form.preferred_location.trim() || null
+        payload.preferred_location = form.preferred_location.trim() || null
       }
 
-      // Company profile fields
       if (form.role === 'company') {
         payload.company_name = form.company_name.trim()
         payload.company_website = form.company_website.trim()
-        payload.company_description =
-          form.company_description.trim() || null
+        payload.company_description = form.company_description.trim() || null
         payload.industry = form.industry.trim() || null
         payload.company_size = form.company_size || null
-        payload.headquarters_location =
-          form.headquarters_location.trim()
+        payload.headquarters_location = form.headquarters_location.trim()
       }
 
-      // Faculty profile fields
       if (form.role === 'faculty') {
         payload.college_name = form.college_name.trim()
         payload.department = form.department.trim() || null
         payload.designation = form.designation.trim() || null
       }
 
-      // Registration sends an OTP; it does not log the user in.
       await register(payload)
 
       setOtpEmail(payload.email)
@@ -264,9 +257,7 @@ export default function RegisterPage() {
 
       toast.success('Verification code sent! Check your Gmail.')
     } catch (error) {
-      toast.error(
-        getErrorMessage(error, 'Registration failed. Please try again.')
-      )
+      toast.error(getErrorMessage(error, 'Registration failed. Please try again.'))
     } finally {
       setLoading(false)
     }
@@ -300,10 +291,7 @@ export default function RegisterPage() {
       })
     } catch (error) {
       toast.error(
-        getErrorMessage(
-          error,
-          'Verification failed. Check your code and try again.'
-        )
+        getErrorMessage(error, 'Verification failed. Check your code and try again.')
       )
     } finally {
       setOtpLoading(false)
@@ -322,18 +310,19 @@ export default function RegisterPage() {
 
       toast.success('If eligible, a new verification code has been sent.')
     } catch (error) {
-      toast.error(
-        getErrorMessage(
-          error,
-          'Could not resend the code. Please try again.'
-        )
-      )
+      toast.error(getErrorMessage(error, 'Could not resend the code. Please try again.'))
     } finally {
       setOtpLoading(false)
     }
   }
 
-  // OTP verification screen
+  const RequiredLabel = ({ children }) => (
+    <>
+      {children}
+      <Required />
+    </>
+  )
+
   if (otpStep) {
     return (
       <div className="auth-page">
@@ -347,6 +336,7 @@ export default function RegisterPage() {
             <div className="form-group">
               <label className="label-field" htmlFor="otp">
                 Six-Digit Verification Code
+                <Required />
               </label>
 
               <input
@@ -357,9 +347,7 @@ export default function RegisterPage() {
                 autoComplete="one-time-code"
                 value={otp}
                 onChange={(event) =>
-                  setOtp(
-                    event.target.value.replace(/\D/g, '').slice(0, 6)
-                  )
+                  setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))
                 }
                 placeholder="Enter 6-digit code"
                 maxLength={6}
@@ -427,10 +415,10 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* ACCOUNT TYPE */}
           <div className="form-group">
             <label className="label-field" htmlFor="role">
               Account Type
+              <Required />
             </label>
 
             <select
@@ -440,6 +428,7 @@ export default function RegisterPage() {
               value={form.role}
               onChange={updateField}
               disabled={loading}
+              required
             >
               <option value="student">Student</option>
               <option value="company">Company</option>
@@ -447,10 +436,9 @@ export default function RegisterPage() {
             </select>
           </div>
 
-          {/* FULL NAME */}
           <div className="form-group">
             <label className="label-field" htmlFor="full_name">
-              Full Name
+              <RequiredLabel>Full Name</RequiredLabel>
             </label>
 
             <input
@@ -469,10 +457,9 @@ export default function RegisterPage() {
             />
           </div>
 
-          {/* EMAIL */}
           <div className="form-group">
             <label className="label-field" htmlFor="email">
-              Gmail Address
+              <RequiredLabel>Gmail Address</RequiredLabel>
             </label>
 
             <input
@@ -491,12 +478,11 @@ export default function RegisterPage() {
             <small>Use a Gmail address ending with @gmail.com.</small>
           </div>
 
-          {/* STUDENT FIELDS */}
           {form.role === 'student' && (
             <>
               <div className="form-group">
                 <label className="label-field" htmlFor="college_name">
-                  College Name
+                  <RequiredLabel>College Name</RequiredLabel>
                 </label>
 
                 <input
@@ -554,7 +540,7 @@ export default function RegisterPage() {
 
               <div className="form-group">
                 <label className="label-field" htmlFor="graduation_year">
-                  Graduation Year
+                  <RequiredLabel>Graduation Year</RequiredLabel>
                 </label>
 
                 <input
@@ -567,6 +553,7 @@ export default function RegisterPage() {
                   min="2000"
                   max="2100"
                   placeholder="2028"
+                  required
                   disabled={loading}
                 />
               </div>
@@ -609,10 +596,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="form-group">
-                <label
-                  className="label-field"
-                  htmlFor="preferred_location"
-                >
+                <label className="label-field" htmlFor="preferred_location">
                   Preferred Location
                 </label>
 
@@ -630,12 +614,11 @@ export default function RegisterPage() {
             </>
           )}
 
-          {/* COMPANY FIELDS */}
           {form.role === 'company' && (
             <>
               <div className="form-group">
                 <label className="label-field" htmlFor="company_name">
-                  Company Name
+                  <RequiredLabel>Company Name</RequiredLabel>
                 </label>
 
                 <input
@@ -654,7 +637,7 @@ export default function RegisterPage() {
 
               <div className="form-group">
                 <label className="label-field" htmlFor="company_website">
-                  Company Website
+                  <RequiredLabel>Company Website</RequiredLabel>
                 </label>
 
                 <input
@@ -670,17 +653,12 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
 
-                <small>
-                  Include https:// or http:// in your website address.
-                </small>
+                <small>Include https:// or http:// in your website address.</small>
               </div>
 
               <div className="form-group">
-                <label
-                  className="label-field"
-                  htmlFor="headquarters_location"
-                >
-                  Company Location
+                <label className="label-field" htmlFor="headquarters_location">
+                  <RequiredLabel>Company Location</RequiredLabel>
                 </label>
 
                 <input
@@ -738,10 +716,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="form-group">
-                <label
-                  className="label-field"
-                  htmlFor="company_description"
-                >
+                <label className="label-field" htmlFor="company_description">
                   Company Description
                 </label>
 
@@ -759,12 +734,11 @@ export default function RegisterPage() {
             </>
           )}
 
-          {/* FACULTY FIELDS */}
           {form.role === 'faculty' && (
             <>
               <div className="form-group">
                 <label className="label-field" htmlFor="faculty_college">
-                  College / Institution
+                  <RequiredLabel>College / Institution</RequiredLabel>
                 </label>
 
                 <input
@@ -781,10 +755,7 @@ export default function RegisterPage() {
               </div>
 
               <div className="form-group">
-                <label
-                  className="label-field"
-                  htmlFor="faculty_department"
-                >
+                <label className="label-field" htmlFor="faculty_department">
                   Department
                 </label>
 
@@ -819,10 +790,45 @@ export default function RegisterPage() {
             </>
           )}
 
-          {/* PASSWORD */}
+          <div className="form-group">
+            <label className="label-field" htmlFor="linkedin_url">
+              <RequiredLabel>LinkedIn Profile</RequiredLabel>
+            </label>
+
+            <input
+              id="linkedin_url"
+              className="input-field"
+              type="url"
+              name="linkedin_url"
+              value={form.linkedin_url}
+              onChange={updateField}
+              placeholder="https://www.linkedin.com/in/your-profile"
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="label-field" htmlFor="github_url">
+              <RequiredLabel>GitHub Profile</RequiredLabel>
+            </label>
+
+            <input
+              id="github_url"
+              className="input-field"
+              type="url"
+              name="github_url"
+              value={form.github_url}
+              onChange={updateField}
+              placeholder="https://github.com/your-username"
+              required
+              disabled={loading}
+            />
+          </div>
+
           <div className="form-group">
             <label className="label-field" htmlFor="password">
-              Password
+              <RequiredLabel>Password</RequiredLabel>
             </label>
 
             <div className="password-wrapper">
@@ -852,10 +858,9 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* CONFIRM PASSWORD */}
           <div className="form-group">
             <label className="label-field" htmlFor="confirm_password">
-              Confirm Password
+              <RequiredLabel>Confirm Password</RequiredLabel>
             </label>
 
             <div className="password-wrapper">
@@ -876,9 +881,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 className="password-toggle"
-                onClick={() =>
-                  setShowConfirmPassword((value) => !value)
-                }
+                onClick={() => setShowConfirmPassword((value) => !value)}
                 aria-label={
                   showConfirmPassword
                     ? 'Hide confirmation password'
@@ -891,7 +894,6 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* PASSWORD RULES */}
           <div className="password-rules">
             <p>Password must contain:</p>
             <ul>
@@ -903,7 +905,6 @@ export default function RegisterPage() {
             </ul>
           </div>
 
-          {/* SUBMIT */}
           <button
             className="primary-button"
             type="submit"

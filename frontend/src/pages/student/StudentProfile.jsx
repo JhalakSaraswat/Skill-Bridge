@@ -25,6 +25,17 @@ export default function StudentProfile() {
   useEffect(() => { load() }, [])
 
   const onSubmit = async (data) => {
+    if (!data.linkedin_url?.trim() || !data.github_url?.trim()) {
+      toast.error('LinkedIn and GitHub profile URLs are required.')
+      return
+    }
+    const validSocial = (value, domain) => {
+      try { const u = new URL(value.trim()); const host = u.hostname.toLowerCase().replace(/^www\./, ''); return ['http:', 'https:'].includes(u.protocol) && (host === domain || host.endsWith(`.${domain}`)) } catch { return false }
+    }
+    if (!validSocial(data.linkedin_url, 'linkedin.com') || !validSocial(data.github_url, 'github.com')) {
+      toast.error('Enter valid LinkedIn and GitHub profile URLs.')
+      return
+    }
     setSaving(true)
     try {
       const payload = { ...data }
@@ -97,8 +108,8 @@ export default function StudentProfile() {
         </div>
         <h2 className="pt-2 text-sm font-semibold text-gray-800">Links</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="LinkedIn URL" {...register('linkedin_url')} />
-          <Field label="GitHub URL" {...register('github_url')} />
+          <Field label={<><span>LinkedIn URL</span> <span className="text-red-600">*</span></>} type="url" required {...register('linkedin_url', { required: true })} />
+          <Field label={<><span>GitHub URL</span> <span className="text-red-600">*</span></>} type="url" required {...register('github_url', { required: true })} />
           <Field label="Portfolio URL" {...register('portfolio_url')} />
           <Field label="Resume URL" {...register('resume_url')} />
         </div>

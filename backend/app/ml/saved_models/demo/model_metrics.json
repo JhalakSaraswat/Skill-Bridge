@@ -1,0 +1,88 @@
+{
+    "dataset_type": "synthetic_demo",
+    "generated_at": "2026-11-17T05:31:40.314417+00:00",
+    "total_records": 600,
+    "unique_students": 150,
+    "models": {
+        "logistic_regression": {
+            "status": "trained",
+            "evaluation": {
+                "accuracy": 0.8421,
+                "precision": 0.8571,
+                "recall": 0.8571,
+                "f1_score": 0.8571
+            },
+            "dataset_type": "synthetic_demo",
+            "training_records": 448,
+            "testing_records": 152,
+            "training_students": 112,
+            "testing_students": 38
+        },
+        "knn": {
+            "status": "trained",
+            "evaluation": {
+                "accuracy": 0.8026,
+                "precision": 0.8068,
+                "recall": 0.8452,
+                "f1_score": 0.8256
+            },
+            "dataset_type": "synthetic_demo",
+            "training_records": 448,
+            "testing_records": 152,
+            "training_students": 112,
+            "testing_students": 38
+        },
+        "decision_tree": {
+            "status": "trained",
+            "evaluation": {
+                "accuracy": 0.8026,
+                "precision": 0.8649,
+                "recall": 0.7619,
+                "f1_score": 0.8101
+            },
+            "dataset_type": "synthetic_demo",
+            "training_records": 448,
+            "testing_records": 152,
+            "training_students": 112,
+            "testing_students": 38
+        },
+        "random_forest": {
+            "status": "trained",
+            "evaluation": {
+                "accuracy": 0.8026,
+                "precision": 0.8,
+                "recall": 0.8571,
+                "f1_score": 0.8276
+            },
+            "dataset_type": "synthetic_demo",
+            "training_records": 448,
+            "testing_records": 152,
+            "training_students": 112,
+            "testing_students": 38
+        },
+        "linear_regression": {
+            "status": "trained",
+            "evaluation": {
+                "mae": 4.4924,
+                "rmse": 5.7391,
+                "r2": 0.9015
+            },
+            "dataset_type": "synthetic_demo",
+            "training_records": 448,
+            "testing_records": 152
+        },
+        "kmeans": {
+            "status": "trained",
+            "clusters": 3,
+            "unique_students": 150,
+            "silhouette_score": 0.1519,
+            "cluster_distribution": {
+                "0": 40,
+                "1": 51,
+                "2": 59
+            },
+            "dataset_type": "synthetic_demo"
+        }
+    },
+    "status": "completed"
+}

@@ -1,0 +1,332 @@
+{
+    "status": "completed",
+    "trained_at": "2026-12-01T00:03:32.319949+00:00",
+    "datasets": {
+        "student": {
+            "records": 4200
+        },
+        "company": {
+            "records": 1500
+        },
+        "faculty": {
+            "records": 1400
+        }
+    },
+    "student_ml": {
+        "dataset": "student",
+        "records": 4200,
+        "classification": {
+            "status": "completed",
+            "target": "application_outcome",
+            "total_records": 4200,
+            "models": {
+                "logistic_regression": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.6429,
+                        "precision": 0.9812,
+                        "recall": 0.6433,
+                        "f1_score": 0.7771,
+                        "roc_auc": 0.7065
+                    },
+                    "training_records": 3360,
+                    "testing_records": 840
+                },
+                "knn": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.9679,
+                        "precision": 0.9679,
+                        "recall": 1.0,
+                        "f1_score": 0.9837,
+                        "roc_auc": 0.587
+                    },
+                    "training_records": 3360,
+                    "testing_records": 840
+                },
+                "decision_tree": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.6857,
+                        "precision": 0.9757,
+                        "recall": 0.6925,
+                        "f1_score": 0.8101,
+                        "roc_auc": 0.5797
+                    },
+                    "training_records": 3360,
+                    "testing_records": 840
+                },
+                "random_forest": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.906,
+                        "precision": 0.9779,
+                        "recall": 0.9237,
+                        "f1_score": 0.95,
+                        "roc_auc": 0.7196
+                    },
+                    "training_records": 3360,
+                    "testing_records": 840
+                }
+            }
+        },
+        "regression": {
+            "status": "trained",
+            "target": "match_score",
+            "training_records": 3360,
+            "testing_records": 840,
+            "metrics": {
+                "mae": 3.2568,
+                "mse": 16.8581,
+                "rmse": 4.1059,
+                "r2": 0.8634
+            }
+        },
+        "clustering": {
+            "status": "trained",
+            "best_k": 2,
+            "silhouette_score": 0.1055,
+            "scores": {
+                "2": 0.1055,
+                "3": 0.0915,
+                "4": 0.0791,
+                "5": 0.079,
+                "6": 0.0776
+            },
+            "records": 4200
+        }
+    },
+    "company_ml": {
+        "dataset": "company",
+        "records": 1500,
+        "classification": {
+            "status": "completed",
+            "target": "hiring_outcome",
+            "total_records": 1500,
+            "models": {
+                "logistic_regression": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.8067,
+                        "precision": 0.9309,
+                        "recall": 0.7955,
+                        "f1_score": 0.8578,
+                        "roc_auc": 0.902
+                    },
+                    "training_records": 1200,
+                    "testing_records": 300
+                },
+                "knn": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.82,
+                        "precision": 0.8458,
+                        "recall": 0.9227,
+                        "f1_score": 0.8826,
+                        "roc_auc": 0.8457
+                    },
+                    "training_records": 1200,
+                    "testing_records": 300
+                },
+                "decision_tree": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.69,
+                        "precision": 0.8713,
+                        "recall": 0.6773,
+                        "f1_score": 0.7621,
+                        "roc_auc": 0.7242
+                    },
+                    "training_records": 1200,
+                    "testing_records": 300
+                },
+                "random_forest": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.79,
+                        "precision": 0.8905,
+                        "recall": 0.8136,
+                        "f1_score": 0.8504,
+                        "roc_auc": 0.8626
+                    },
+                    "training_records": 1200,
+                    "testing_records": 300
+                }
+            }
+        },
+        "regression": {
+            "status": "trained",
+            "target": "hiring_success_rate",
+            "training_records": 1200,
+            "testing_records": 300,
+            "metrics": {
+                "mae": 0.0,
+                "mse": 0.0,
+                "rmse": 0.0,
+                "r2": 1.0
+            }
+        },
+        "clustering": {
+            "status": "trained",
+            "best_k": 2,
+            "silhouette_score": 0.1194,
+            "scores": {
+                "2": 0.1194,
+                "3": 0.0975,
+                "4": 0.0892,
+                "5": 0.0901,
+                "6": 0.088
+            },
+            "records": 1500
+        }
+    },
+    "faculty_ml": {
+        "dataset": "faculty",
+        "records": 1400,
+        "classification": {
+            "status": "completed",
+            "target": "intervention_success",
+            "total_records": 1400,
+            "models": {
+                "logistic_regression": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.7679,
+                        "precision": 0.6,
+                        "recall": 0.7841,
+                        "f1_score": 0.6798,
+                        "roc_auc": 0.8498
+                    },
+                    "training_records": 1120,
+                    "testing_records": 280
+                },
+                "knn": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.7036,
+                        "precision": 0.5342,
+                        "recall": 0.4432,
+                        "f1_score": 0.4845,
+                        "roc_auc": 0.6948
+                    },
+                    "training_records": 1120,
+                    "testing_records": 280
+                },
+                "decision_tree": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.6321,
+                        "precision": 0.446,
+                        "recall": 0.7045,
+                        "f1_score": 0.5463,
+                        "roc_auc": 0.6828
+                    },
+                    "training_records": 1120,
+                    "testing_records": 280
+                },
+                "random_forest": {
+                    "status": "trained",
+                    "metrics": {
+                        "accuracy": 0.7679,
+                        "precision": 0.6075,
+                        "recall": 0.7386,
+                        "f1_score": 0.6667,
+                        "roc_auc": 0.8166
+                    },
+                    "training_records": 1120,
+                    "testing_records": 280
+                }
+            }
+        },
+        "regression": {
+            "status": "trained",
+            "target": "average_student_improvement",
+            "training_records": 1120,
+            "testing_records": 280,
+            "metrics": {
+                "mae": 0.0,
+                "mse": 0.0,
+                "rmse": 0.0,
+                "r2": 1.0
+            }
+        },
+        "clustering": {
+            "status": "trained",
+            "best_k": 2,
+            "silhouette_score": 0.1289,
+            "scores": {
+                "2": 0.1289,
+                "3": 0.1116,
+                "4": 0.0984,
+                "5": 0.0981,
+                "6": 0.0994
+            },
+            "records": 1400
+        }
+    },
+    "existing_skillbridge_student": {
+        "status": "not_ready",
+        "reason": "No real application records available."
+    },
+    "demo_ml": {
+        "status": "completed",
+        "target": "outcome_label",
+        "total_records": 600,
+        "models": {
+            "logistic_regression": {
+                "status": "trained",
+                "metrics": {
+                    "accuracy": 0.5583,
+                    "precision": 0.5968,
+                    "recall": 0.5692,
+                    "f1_score": 0.5827,
+                    "roc_auc": 0.6222
+                },
+                "training_records": 480,
+                "testing_records": 120
+            },
+            "knn": {
+                "status": "trained",
+                "metrics": {
+                    "accuracy": 0.5833,
+                    "precision": 0.6027,
+                    "recall": 0.6769,
+                    "f1_score": 0.6377,
+                    "roc_auc": 0.5992
+                },
+                "training_records": 480,
+                "testing_records": 120
+            },
+            "decision_tree": {
+                "status": "trained",
+                "metrics": {
+                    "accuracy": 0.5,
+                    "precision": 0.541,
+                    "recall": 0.5077,
+                    "f1_score": 0.5238,
+                    "roc_auc": 0.4986
+                },
+                "training_records": 480,
+                "testing_records": 120
+            },
+            "random_forest": {
+                "status": "trained",
+                "metrics": {
+                    "accuracy": 0.5083,
+                    "precision": 0.5455,
+                    "recall": 0.5538,
+                    "f1_score": 0.5496,
+                    "roc_auc": 0.5478
+                },
+                "training_records": 480,
+                "testing_records": 120
+            }
+        }
+    },
+    "model_directories": {
+        "student": "D:\\SKILL_BRIDGE\\sih-skillbridge-portal\\sih-skillbridge-portal\\backend\\app\\ml\\saved_models\\real\\student",
+        "company": "D:\\SKILL_BRIDGE\\sih-skillbridge-portal\\sih-skillbridge-portal\\backend\\app\\ml\\saved_models\\real\\company",
+        "faculty": "D:\\SKILL_BRIDGE\\sih-skillbridge-portal\\sih-skillbridge-portal\\backend\\app\\ml\\saved_models\\real\\faculty",
+        "demo": "D:\\SKILL_BRIDGE\\sih-skillbridge-portal\\sih-skillbridge-portal\\backend\\app\\ml\\saved_models\\demo"
+    }
+}

@@ -1,6 +1,7 @@
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, field_validator, model_validator
+from urllib.parse import urlparse
 
 
 class StudentProfileUpdate(BaseModel):
@@ -16,6 +17,21 @@ class StudentProfileUpdate(BaseModel):
     github_url: Optional[str] = None
     portfolio_url: Optional[str] = None
     resume_url: Optional[str] = None
+
+    @field_validator("linkedin_url", "github_url")
+    @classmethod
+    def validate_social_urls(cls, value, info):
+        if value is None or value == "":
+            return value
+        value = value.strip()
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").lower().removeprefix("www.")
+        domain = "linkedin.com" if info.field_name == "linkedin_url" else "github.com"
+        if (parsed.scheme not in {"http", "https"} or not host or "." not in host
+                or any(ch.isspace() for ch in value)
+                or not (host == domain or host.endswith("." + domain))):
+            raise ValueError(f"Enter a valid {info.field_name.replace('_url', '').title()} profile URL.")
+        return value
 
 
 class StudentProfileResponse(BaseModel):

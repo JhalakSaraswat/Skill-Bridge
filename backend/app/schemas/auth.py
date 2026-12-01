@@ -5,16 +5,23 @@ from urllib.parse import urlparse
 from pydantic import (
     BaseModel,
     EmailStr,
+    Field,
     field_validator,
     model_validator,
 )
 
 
 class RegisterRequest(BaseModel):
-    full_name: str
+    # Common required fields
+    full_name: str = Field(min_length=2, max_length=100)
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=128)
+    confirm_password: str = Field(min_length=8, max_length=128)
     role: str = "student"
+
+    # Mandatory professional links for every role
+    linkedin_url: str
+    github_url: str
 
     # Student fields
     college_name: Optional[str] = None
@@ -40,20 +47,24 @@ class RegisterRequest(BaseModel):
     @classmethod
     def validate_name(cls, value: str) -> str:
         value = value.strip()
+
         if not 2 <= len(value) <= 100:
             raise ValueError(
-                "Name must contain between 2 and 100 characters."
+                "Full name must contain between 2 and 100 characters."
             )
+
         return value
 
     @field_validator("email")
     @classmethod
     def validate_gmail(cls, value: EmailStr) -> str:
         email = str(value).strip().lower()
+
         if not email.endswith("@gmail.com"):
             raise ValueError(
                 "Please use a Gmail address ending with @gmail.com."
             )
+
         return email
 
     @field_validator("password")
@@ -71,16 +82,19 @@ class RegisterRequest(BaseModel):
                 "including uppercase, lowercase, a number, "
                 "and a special character."
             )
+
         return value
 
     @field_validator("role")
     @classmethod
     def validate_role(cls, value: str) -> str:
         role = value.strip().lower()
+
         if role not in {"student", "company", "faculty"}:
             raise ValueError(
                 "Role must be student, company, or faculty."
             )
+
         return role
 
     @field_validator(
@@ -88,6 +102,8 @@ class RegisterRequest(BaseModel):
         "company_name",
         "company_website",
         "headquarters_location",
+        "linkedin_url",
+        "github_url",
         mode="before",
     )
     @classmethod
@@ -95,10 +111,79 @@ class RegisterRequest(BaseModel):
         if isinstance(value, str):
             value = value.strip()
             return value or None
+
+        return value
+
+    @staticmethod
+    def validate_website_url(value: str, website_name: str) -> str:
+        parsed = urlparse(value)
+
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or "." not in parsed.hostname
+            or any(char.isspace() for char in value)
+        ):
+            raise ValueError(
+                f"Enter a valid {website_name} URL beginning with "
+                "https:// or http://."
+            )
+
+        return value
+
+    @field_validator("linkedin_url")
+    @classmethod
+    def validate_linkedin(cls, value: str) -> str:
+        value = cls.validate_website_url(value, "LinkedIn")
+
+        hostname = (urlparse(value).hostname or "").lower()
+
+        if hostname != "linkedin.com" and not hostname.endswith(".linkedin.com"):
+            raise ValueError(
+                "Please enter a valid LinkedIn profile URL."
+            )
+
+        return value
+
+    @field_validator("github_url")
+    @classmethod
+    def validate_github(cls, value: str) -> str:
+        value = cls.validate_website_url(value, "GitHub")
+
+        hostname = (urlparse(value).hostname or "").lower()
+
+        if hostname != "github.com" and not hostname.endswith(".github.com"):
+            raise ValueError(
+                "Please enter a valid GitHub profile URL."
+            )
+
         return value
 
     @model_validator(mode="after")
-    def validate_role_fields(self):
+    def validate_registration(self):
+        # Confirm password
+        if self.password != self.confirm_password:
+            raise ValueError("Password and confirm password do not match.")
+
+        # Student requirements
+        if self.role == "student":
+            if not self.college_name:
+                raise ValueError("College name is required.")
+
+            if self.graduation_year is None:
+                raise ValueError("Graduation year is required.")
+
+            if not 2000 <= self.graduation_year <= 2100:
+                raise ValueError("Please enter a valid graduation year.")
+
+        # Faculty requirements
+        if self.role == "faculty":
+            if not self.college_name:
+                raise ValueError(
+                    "College or institution name is required."
+                )
+
+        # Company requirements
         if self.role == "company":
             required_fields = {
                 "Company name": self.company_name,
@@ -114,26 +199,14 @@ class RegisterRequest(BaseModel):
 
             if missing:
                 raise ValueError(
-                    "The following fields are required for company "
-                    "registration: " + ", ".join(missing) + "."
+                    "The following fields are required: "
+                    + ", ".join(missing)
+                    + "."
                 )
 
-            parsed_url = urlparse(self.company_website)
-
-            if (
-                parsed_url.scheme not in {"http", "https"}
-                or not parsed_url.hostname
-                or "." not in parsed_url.hostname
-                or any(char.isspace() for char in self.company_website)
-            ):
-                raise ValueError(
-                    "Enter a valid company website beginning with "
-                    "https:// or http://."
-                )
-
-        if self.role in {"student", "faculty"} and not self.college_name:
-            raise ValueError(
-                "College or institution name is required."
+            self.company_website = self.validate_website_url(
+                self.company_website,
+                "company website",
             )
 
         return self
@@ -145,6 +218,7 @@ class RegisterRequest(BaseModel):
     ) -> Optional[float]:
         if value is not None and not 0 <= value <= 10:
             raise ValueError("CGPA must be between 0 and 10.")
+
         return value
 
     @field_validator("year_of_study")
@@ -154,15 +228,7 @@ class RegisterRequest(BaseModel):
     ) -> Optional[int]:
         if value is not None and not 1 <= value <= 6:
             raise ValueError("Year of study must be between 1 and 6.")
-        return value
 
-    @field_validator("graduation_year")
-    @classmethod
-    def validate_graduation_year(
-        cls, value: Optional[int]
-    ) -> Optional[int]:
-        if value is not None and not 2000 <= value <= 2100:
-            raise ValueError("Please enter a valid graduation year.")
         return value
 
 
@@ -173,8 +239,10 @@ class EmailOTPRequest(BaseModel):
     @classmethod
     def normalize_gmail(cls, value: EmailStr) -> str:
         email = str(value).strip().lower()
+
         if not email.endswith("@gmail.com"):
             raise ValueError("Please use a valid Gmail address.")
+
         return email
 
 
@@ -185,8 +253,10 @@ class VerifyEmailRequest(EmailOTPRequest):
     @classmethod
     def validate_otp(cls, value: str) -> str:
         value = value.strip()
+
         if len(value) != 6 or not value.isdigit():
             raise ValueError("OTP must be exactly 6 digits.")
+
         return value
 
 

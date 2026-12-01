@@ -1,4 +1,3 @@
-
 import { Routes, Route } from 'react-router-dom'
 
 import LandingPage from './pages/LandingPage'
@@ -24,6 +23,7 @@ import RecommendationsPage from './pages/student/RecommendationsPage'
 import AssessmentsPage from './pages/student/AssessmentsPage'
 import TakeAssessment from './pages/student/TakeAssessment'
 import IndustryFeedbackPage from './pages/student/IndustryFeedbackPage'
+import PersonalizedRoadmapPage from './pages/student/PersonalizedRoadmapPage'
 
 // Company pages
 import CompanyDashboard from './pages/company/CompanyDashboard'
@@ -66,46 +66,62 @@ export default function App() {
               path="/student/dashboard"
               element={<StudentDashboard />}
             />
+
             <Route
               path="/student/profile"
               element={<StudentProfile />}
             />
+
             <Route
               path="/student/skills"
               element={<StudentSkills />}
             />
+
             <Route
               path="/student/privacy"
               element={<PrivacySettings />}
             />
+
             <Route
               path="/student/skill-gap"
               element={<SkillGapPage />}
             />
+
+            <Route
+              path="/student/roadmap"
+              element={<PersonalizedRoadmapPage />}
+            />
+
             <Route
               path="/student/opportunities"
               element={<OpportunitiesPage />}
             />
+
             <Route
               path="/student/opportunities/:id"
               element={<OpportunityDetails />}
             />
+
             <Route
               path="/student/applications"
               element={<MyApplications />}
             />
+
             <Route
               path="/student/recommendations"
               element={<RecommendationsPage />}
             />
+
             <Route
               path="/student/assessments"
               element={<AssessmentsPage />}
             />
+
             <Route
               path="/student/assessments/:assessmentId/take"
               element={<TakeAssessment />}
             />
+
             <Route
               path="/student/feedback"
               element={<IndustryFeedbackPage />}
@@ -118,22 +134,27 @@ export default function App() {
               path="/company/dashboard"
               element={<CompanyDashboard />}
             />
+
             <Route
               path="/company/profile"
               element={<CompanyProfile />}
             />
+
             <Route
               path="/company/opportunities/new"
               element={<CreateOpportunity />}
             />
+
             <Route
               path="/company/opportunities"
               element={<ManageOpportunities />}
             />
+
             <Route
               path="/company/opportunities/:opportunityId/applicants"
               element={<ApplicantsPage />}
             />
+
             <Route
               path="/company/applicants"
               element={<ApplicantsPage />}
@@ -146,18 +167,22 @@ export default function App() {
               path="/admin/dashboard"
               element={<AdminDashboard />}
             />
+
             <Route
               path="/admin/companies"
               element={<ManageCompanies />}
             />
+
             <Route
               path="/admin/skills"
               element={<ManageSkills />}
             />
+
             <Route
               path="/admin/assessments"
               element={<ManageAssessments />}
             />
+
             <Route
               path="/admin/reports"
               element={<ReportsPage />}
@@ -170,10 +195,12 @@ export default function App() {
               path="/faculty/dashboard"
               element={<FacultyDashboard />}
             />
+
             <Route
               path="/faculty/skill-trends"
               element={<SkillTrendsPage />}
             />
+
             <Route
               path="/faculty/feedback-analytics"
               element={<IndustryFeedbackAnalytics />}
